@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Any
 
 import formualizer
 import openpyxl
+from openpyxl.utils.cell import range_boundaries
 
 excelWork = os.getenv("EXCEL_WORK", ".")
 
@@ -20,14 +22,19 @@ def readSheets(workbook: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
-    # TODO: wb = openpyxl.load_workbook(excelWork / workbook)
-    # TODO: results = [{"sheet": ws.title, "range": ws.dimensions} for ws in wb.worksheets]
+    path = Path(excelWork) / workbook
+
+    wb = openpyxl.load_workbook(path)
+
+    results = []
+    for ws in wb.worksheets:
+        results.append({"sheet": ws.title, "range": ws.dimensions})
 
     return {
         "status": "success",
         "source": "excel",
         "workbook": workbook,
-        "results": [],
+        "results": results,
         "error": None,
     }
 
@@ -42,15 +49,26 @@ def readCell(workbook: str, reference: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
-    # TODO: sheet, row, col = parse(reference)
-    # TODO: calc = formualizer.load_workbook(excelWork / workbook); calc.evaluate_all()
-    # TODO: value = calc.get_value(sheet, row, col)
+    path = Path(excelWork) / workbook
+
+    parts = reference.split("!", 1)
+    sheet = parts[0]
+    area = parts[1]
+
+    bounds = range_boundaries(area.replace("$", ""))
+    col = bounds[0]
+    row = bounds[1]
+
+    calc = formualizer.load_workbook(str(path))
+    calc.evaluate_all()
+
+    value = calc.get_value(sheet, row, col)
 
     return {
         "status": "success",
         "source": "excel",
         "workbook": workbook,
-        "results": [],
+        "results": [{"cell": reference, "value": value}],
         "error": None,
     }
 
@@ -65,15 +83,33 @@ def readRange(workbook: str, reference: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
-    # TODO: sheet, min_row, min_col, max_row, max_col = parse(reference)
-    # TODO: calc = formualizer.load_workbook(excelWork / workbook); calc.evaluate_all()
-    # TODO: rows = [[calc.get_value(sheet, row, col) ...] ...]
+    path = Path(excelWork) / workbook
+
+    parts = reference.split("!", 1)
+    sheet = parts[0]
+    area = parts[1]
+
+    bounds = range_boundaries(area.replace("$", ""))
+    min_col = bounds[0]
+    min_row = bounds[1]
+    max_col = bounds[2]
+    max_row = bounds[3]
+
+    calc = formualizer.load_workbook(str(path))
+    calc.evaluate_all()
+
+    results = []
+    for row in range(min_row, max_row + 1):
+        cells = []
+        for col in range(min_col, max_col + 1):
+            cells.append(calc.get_value(sheet, row, col))
+        results.append(cells)
 
     return {
         "status": "success",
         "source": "excel",
         "workbook": workbook,
-        "results": [],
+        "results": results,
         "error": None,
     }
 
@@ -88,14 +124,24 @@ def readFormula(workbook: str, reference: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
-    # TODO: wb = openpyxl.load_workbook(excelWork / workbook)
-    # TODO: value = wb[sheet].cell(row=row, column=col).value
+    path = Path(excelWork) / workbook
+
+    parts = reference.split("!", 1)
+    sheet = parts[0]
+    area = parts[1]
+
+    bounds = range_boundaries(area.replace("$", ""))
+    col = bounds[0]
+    row = bounds[1]
+
+    wb = openpyxl.load_workbook(path)
+    value = wb[sheet].cell(row=row, column=col).value
 
     return {
         "status": "success",
         "source": "excel",
         "workbook": workbook,
-        "results": [],
+        "results": [{"cell": reference, "formula": value}],
         "error": None,
     }
 
@@ -109,14 +155,26 @@ def readErrors(workbook: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
-    # TODO: calc = formualizer.load_workbook(excelWork / workbook); calc.evaluate_all()
-    # TODO: keep the cells whose value is "#REF!", "#DIV/0!", ...
+    path = Path(excelWork) / workbook
+
+    calc = formualizer.load_workbook(str(path))
+    calc.evaluate_all()
+    wb = openpyxl.load_workbook(path)
+
+    results = []
+    for ws in wb.worksheets:
+        for row in range(1, ws.max_row + 1):
+            for col in range(1, ws.max_column + 1):
+                cell = ws.cell(row=row, column=col)
+                value = calc.get_value(ws.title, row, col)
+                if isinstance(value, dict):
+                    results.append({"cell": f"{ws.title}!{cell.coordinate}", "error": value})
 
     return {
         "status": "success",
         "source": "excel",
         "workbook": workbook,
-        "results": [],
+        "results": results,
         "error": None,
     }
 
@@ -132,15 +190,25 @@ def writeCell(workbook: str, reference: str, value: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
-    # TODO: wb = openpyxl.load_workbook(excelWork / workbook)
-    # TODO: wb[sheet].cell(row=row, column=col).value = value
-    # TODO: wb.save(excelWork / workbook)
+    path = Path(excelWork) / workbook
+
+    parts = reference.split("!", 1)
+    sheet = parts[0]
+    area = parts[1]
+
+    bounds = range_boundaries(area.replace("$", ""))
+    col = bounds[0]
+    row = bounds[1]
+
+    wb = openpyxl.load_workbook(path)
+    wb[sheet].cell(row=row, column=col).value = value
+    wb.save(path)
 
     return {
         "status": "success",
         "source": "excel",
         "workbook": workbook,
-        "results": [],
+        "results": [{"cell": reference, "value": value}],
         "error": None,
     }
 
@@ -156,15 +224,34 @@ def writeRange(workbook: str, reference: str, value: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
-    # TODO: sheet, min_row, min_col, max_row, max_col = parse(reference)
-    # TODO: wb = openpyxl.load_workbook(excelWork / workbook)
-    # TODO: write value into every cell, then wb.save(excelWork / workbook)
+    path = Path(excelWork) / workbook
+
+    parts = reference.split("!", 1)
+    sheet = parts[0]
+    area = parts[1]
+
+    bounds = range_boundaries(area.replace("$", ""))
+    min_col = bounds[0]
+    min_row = bounds[1]
+    max_col = bounds[2]
+    max_row = bounds[3]
+
+    wb = openpyxl.load_workbook(path)
+
+    results = []
+    for row in range(min_row, max_row + 1):
+        for col in range(min_col, max_col + 1):
+            cell = wb[sheet].cell(row=row, column=col)
+            cell.value = value
+            results.append({"cell": f"{sheet}!{cell.coordinate}", "value": value})
+
+    wb.save(path)
 
     return {
         "status": "success",
         "source": "excel",
         "workbook": workbook,
-        "results": [],
+        "results": results,
         "error": None,
     }
 
@@ -179,14 +266,33 @@ def clearRange(workbook: str, reference: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
-    # TODO: sheet, min_row, min_col, max_row, max_col = parse(reference)
-    # TODO: wb = openpyxl.load_workbook(excelWork / workbook)
-    # TODO: set every cell to None, then wb.save(excelWork / workbook)
+    path = Path(excelWork) / workbook
+
+    parts = reference.split("!", 1)
+    sheet = parts[0]
+    area = parts[1]
+
+    bounds = range_boundaries(area.replace("$", ""))
+    min_col = bounds[0]
+    min_row = bounds[1]
+    max_col = bounds[2]
+    max_row = bounds[3]
+
+    wb = openpyxl.load_workbook(path)
+
+    results = []
+    for row in range(min_row, max_row + 1):
+        for col in range(min_col, max_col + 1):
+            cell = wb[sheet].cell(row=row, column=col)
+            cell.value = None
+            results.append({"cell": f"{sheet}!{cell.coordinate}", "value": None})
+
+    wb.save(path)
 
     return {
         "status": "success",
         "source": "excel",
         "workbook": workbook,
-        "results": [],
+        "results": results,
         "error": None,
     }
