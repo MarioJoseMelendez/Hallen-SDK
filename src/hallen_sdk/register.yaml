@@ -1,0 +1,52 @@
+- at: '2026-12-06T22:56:51'
+  tool: readSheets
+  args:
+    workbook: ventas.xlsx
+  approval: auto
+- at: '2026-12-06T22:57:07'
+  tool: readErrors
+  args:
+    workbook: ventas.xlsx
+  approval: auto
+- at: '2026-12-06T22:57:22'
+  tool: readRange
+  args:
+    workbook: ventas.xlsx
+    reference: ventas!A1:H30
+  approval: auto
+- at: '2026-12-06T22:57:39'
+  tool: readFormula
+  args:
+    workbook: ventas.xlsx
+    reference: ventas!G2
+  approval: auto
+- at: '2026-12-06T22:57:45'
+  tool: readFormula
+  args:
+    reference: ventas!H2
+    workbook: ventas.xlsx
+  approval: auto
+- at: '2026-12-06T22:58:08'
+  tool: readRange
+  args:
+    reference: ventas!A1:H100
+    workbook: ventas.xlsx
+  approval: auto
+- at: '2026-12-06T22:58:38'
+  tool: readRange
+  args:
+    reference: resumen!A1:B4
+    workbook: ventas.xlsx
+  approval: auto
+- at: '2026-12-06T22:59:02'
+  tool: readFormula
+  args:
+    workbook: ventas.xlsx
+    reference: resumen!A1:B4
+  approval: auto
+- at: '2026-12-06T22:59:20'
+  tool: readFormula
+  args:
+    reference: resumen!B2
+    workbook: ventas.xlsx
+  approval: auto

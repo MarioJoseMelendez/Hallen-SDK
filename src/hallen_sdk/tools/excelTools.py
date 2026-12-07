@@ -147,11 +147,12 @@ def readFormula(workbook: str, reference: str) -> dict[str, Any]:
     }
 
 
-def readErrors(workbook: str) -> dict[str, Any]:
-    """List the cells whose formula fails.
+def readErrors(workbook: str, limit: int = 1) -> dict[str, Any]:
+    """List the cells whose formula fails, stopping after limit hits.
 
     Args:
         workbook: .xlsx file name inside the working folder.
+        limit: maximum number of failing cells to return.
 
     Returns:
         Dict with status, source, workbook, results, and optional error.
@@ -170,6 +171,12 @@ def readErrors(workbook: str) -> dict[str, Any]:
                 value = calc.get_value(ws.title, row, col)
                 if isinstance(value, dict):
                     results.append({"cell": f"{ws.title}!{cell.coordinate}", "error": value})
+                    if len(results) >= limit:
+                        break
+            if len(results) >= limit:
+                break
+        if len(results) >= limit:
+            break
 
     return {
         "status": "success",
