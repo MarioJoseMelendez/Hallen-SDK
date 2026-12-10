@@ -6,6 +6,8 @@ import os
 import httpx
 from typing import Any
 
+from ..beforeCallBack import register
+
 httpsClient = httpx.AsyncClient(timeout=20.0)
 
 
@@ -21,6 +23,7 @@ async def callTavily(query: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, query, results, and optional error.
     """
+    register("callTavily", {"query": query})
     if not query:
         return {
             "status": "error",
@@ -80,6 +83,7 @@ async def callOpenAlex(query: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, query, results, and optional error.
     """
+    register("callOpenAlex", {"query": query})
     # OpenAlex is public; mailto is recommended for polite pool.
     mailto = os.getenv("OPENALEX_MAILTO", "")
 
@@ -140,6 +144,7 @@ async def callWikiData(query: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, query, results, and optional error.
     """
+    register("callWikiData", {"query": query})
     if not query:
         return {
             "status": "error",

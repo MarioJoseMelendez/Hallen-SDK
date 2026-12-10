@@ -1,12 +1,14 @@
 <div align="center">
 
+<img src="docs/assets/falen-logo.svg" alt="Falen" width="96" />
+
 # Hallen SDK
 
 **A public reference implementation of the Hallen architecture.**\
 One agent. Eleven tools. Governance at the tool boundary.
 
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Google ADK](https://img.shields.io/badge/Google%20ADK-2.16.0-4285F4?logo=google&logoColor=white)](https://google.github.io/adk-docs/)
+[![PydanticAI](https://img.shields.io/badge/PydanticAI-2.80.0-E92063?logo=pydantic&logoColor=white)](https://ai.pydantic.dev/)
 [![License](https://img.shields.io/badge/license-none%20yet-lightgrey)]()
 
 </div>
@@ -16,6 +18,10 @@ One agent. Eleven tools. Governance at the tool boundary.
 ## What this is
 
 A small, readable repo that shows how a Hallen agent is put together: **a single `root_agent`**, a handful of tools that always return something the chat can carry, and a callback that decides what the agent is allowed to do before it does it.
+
+This is the public version of Hallen.
+
+> **Disclaimer:** Hallen is still advancing, and this public version will advance with it. Later releases will be better, and will include a downloadable TUI or app.
 
 No sub-agents, no orchestration framework, no clever abstractions. If you want to see the whole architecture, read `src/hallen_sdk/agent.py` — it fits on one screen.
 
@@ -54,7 +60,7 @@ Reads go through [formualizer](https://pypi.org/project/formualizer/) so you get
 Two layers, both at the tool boundary:
 
 <details>
-<summary><b>1. Audit — <code>before_tool_callback</code></b></summary>
+<summary><b>1. Audit — <code>register()</code></b></summary>
 
 Every call is appended to `src/hallen_sdk/register.yaml` before it runs: the tool, its arguments (which cells it will read, which it will touch, which search it will run) and whether it needs a human.
 
@@ -68,12 +74,12 @@ Every call is appended to `src/hallen_sdk/register.yaml` before it runs: the too
 </details>
 
 <details>
-<summary><b>2. Human approval — <code>require_confirmation</code></b></summary>
+<summary><b>2. Human approval — <code>requires_approval</code></b></summary>
 
-The three write tools are wrapped in `FunctionTool(..., require_confirmation=True)`. ADK asks the user before running them; a rejection means the tool never executes and the model is told so.
+The three write tools are wrapped in `Tool(..., requires_approval=True)`. PydanticAI asks the user before running them; a rejection means the tool never executes and the model is told so.
 
 ```python
-FunctionTool(writeCell, require_confirmation=True),
+Tool(writeCell, requires_approval=True),
 ```
 
 </details>
@@ -86,10 +92,10 @@ Reads pass without friction. Writes do not.
 pip install -r requirements.txt
 
 cd src
-..\.venv\Scripts\adk web
+..\.venv\Scripts\python -m hallen_sdk.agent
 ```
 
-Open <http://localhost:8000>, pick `hallen_sdk`, and ask:
+Then ask:
 
 > Audit ventas.xlsx and tell me what is wrong with it.
 

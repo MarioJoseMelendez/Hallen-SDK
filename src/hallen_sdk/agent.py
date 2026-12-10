@@ -3,17 +3,15 @@ from pathlib import Path
 
 os.environ.setdefault("EXCEL_WORK", str(Path(__file__).parent / "workbooks"))
 
-from google.adk.agents.llm_agent import Agent
-from google.adk.tools import FunctionTool
+from pydantic_ai import Agent, DeferredToolRequests, Tool
 
-from hallen_sdk.beforeCallBack import beforeCallBack
 from hallen_sdk.tools import *
 
 root_agent = Agent(
-    model='gemini-3.5-flash',
+    model='google:gemini-3.5-flash',
     name='root_agent',
     description='Excel data analyst. Audits the workbook ventas.xlsx: hunts visible formula errors (#REF!, #DIV/0!, #VALUE!, #NAME?) and invisible ones (duplicate ids, negative quantities, text in numeric columns, empty prices, totals that do not match, hardcoded totals).',
-    instruction='''
+    instructions='''
     You are a data analyst. You have a single workbook: ventas.xlsx.
 
     Mandatory flow for every task:
@@ -32,6 +30,7 @@ root_agent = Agent(
     - Do not write to the workbook unless the user explicitly asks.
     - Before writing, state which cell and which value you are going to set.
     ''',
+    output_type=[str, DeferredToolRequests],
     tools=[
         callTavily,
         callOpenAlex,
@@ -41,9 +40,11 @@ root_agent = Agent(
         readRange,
         readFormula,
         readErrors,
-        FunctionTool(writeCell, require_confirmation=True),
-        FunctionTool(writeRange, require_confirmation=True),
-        FunctionTool(clearRange, require_confirmation=True),
+        Tool(writeCell, requires_approval=True),
+        Tool(writeRange, requires_approval=True),
+        Tool(clearRange, requires_approval=True),
     ],
-    before_tool_callback=beforeCallBack,
 )
+
+if __name__ == "__main__":
+    root_agent.to_cli()

@@ -11,6 +11,8 @@ import formualizer
 import openpyxl
 from openpyxl.utils.cell import range_boundaries
 
+from ..beforeCallBack import register
+
 excelWork = os.getenv("EXCEL_WORK", ".")
 
 
@@ -23,6 +25,7 @@ def readSheets(workbook: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
+    register("readSheets", {"workbook": workbook})
     path = Path(excelWork) / workbook
 
     wb = openpyxl.load_workbook(path)
@@ -50,6 +53,7 @@ def readCell(workbook: str, reference: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
+    register("readCell", {"workbook": workbook, "reference": reference})
     path = Path(excelWork) / workbook
 
     parts = reference.split("!", 1)
@@ -84,6 +88,7 @@ def readRange(workbook: str, reference: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
+    register("readRange", {"workbook": workbook, "reference": reference})
     path = Path(excelWork) / workbook
 
     parts = reference.split("!", 1)
@@ -125,6 +130,7 @@ def readFormula(workbook: str, reference: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
+    register("readFormula", {"workbook": workbook, "reference": reference})
     path = Path(excelWork) / workbook
 
     parts = reference.split("!", 1)
@@ -157,6 +163,7 @@ def readErrors(workbook: str, limit: int = 1) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
+    register("readErrors", {"workbook": workbook, "limit": limit})
     path = Path(excelWork) / workbook
 
     calc = formualizer.load_workbook(str(path))
@@ -198,6 +205,7 @@ def writeCell(workbook: str, reference: str, value: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
+    register("writeCell", {"workbook": workbook, "reference": reference, "value": value})
     path = Path(excelWork) / workbook
 
     parts = reference.split("!", 1)
@@ -232,6 +240,7 @@ def writeRange(workbook: str, reference: str, value: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
+    register("writeRange", {"workbook": workbook, "reference": reference, "value": value})
     path = Path(excelWork) / workbook
 
     parts = reference.split("!", 1)
@@ -274,6 +283,7 @@ def clearRange(workbook: str, reference: str) -> dict[str, Any]:
     Returns:
         Dict with status, source, workbook, results, and optional error.
     """
+    register("clearRange", {"workbook": workbook, "reference": reference})
     path = Path(excelWork) / workbook
 
     parts = reference.split("!", 1)
